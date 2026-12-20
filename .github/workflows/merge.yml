@@ -1,0 +1,27 @@
+name: Merge Playlists
+on:
+  schedule
+    - cron: '0 */6 * * *
+  workflow_dispatch:
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Fetch and merge playlists
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "#EXTM3U" > master.m3u
+          curl -sSL 'https://raw.githubusercontent.com/mdarif2743/Sky-life-bd/refs/heads/main/README.m3u | grep -v '^#EXTM3U' >> master.m3u
+          curl -sSL 'https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/refs/heads/main/toffee_playlist.m3u | grep -v '^#EXTM3U' >> master.m3u
+      - name: Commit and push
+        run: |
+          git config user.name "GitHub Action"
+          git config user.email "actions@github.com"
+          git add master.m3u
+          git diff --quiet || git commit -m 'Update master.m3u'
+          git push
